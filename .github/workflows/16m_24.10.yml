@@ -15,7 +15,6 @@ jobs:
       contents: write
       
     steps:   
-          
       - name: 释放磁盘空间
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
@@ -37,17 +36,18 @@ jobs:
         run: |
           git clone https://github.com/openwrt/openwrt.git -b $OPENWRT_BRANCH openwrt
 
-      - name: 拉取K2补丁仓库
+      - name: 拉取 K2 补丁仓库
         uses: actions/checkout@v7
         with:
           repository: Lumanman2017/k2_openwrt_16m
           path: k2src
+
+      - name: 应用 K2 补丁、DTS、uci-defaults
+        run: |
+          cd openwrt
+          cp -v ../k2src/target/linux/ramips/dts/mt7620a_phicomm_k2-v22.4.dts target/linux/ramips/dts/
+          cp -v ../k2src/target/linux/ramips/image/mt7620.mk target/linux/ramips/image/mt7620.mk
           
-            cd openwrt
-            cp -v ../k2src/target/linux/ramips/dts/mt7620a_phicomm_k2-v22.4.dts target/linux/ramips/dts/
-            cp -v ../k2src/target/linux/ramips/image/mt7620.mk target/linux/ramips/image/mt7620.mk
-            
-          # ========== 复制uci-defaults预置配置 ==========
           mkdir -p files/etc/uci-defaults
           cp -v ../k2src/etc/uci-defaults/99-custom-setting files/etc/uci-defaults/
           chmod +x files/etc/uci-defaults/99-custom-setting
@@ -66,14 +66,12 @@ jobs:
           rm -rf feeds/packages/net/knot-resolver
           rm -rf feeds/packages/net/openappid
           
-      - name: 加载K2 16M配置
+      - name: 加载 K2 16M 配置
         run: |
           cd openwrt
-          # 清理旧的kconfig缓存
           rm -f .config .config.old
           make -C scripts/config clean
-          # 复制配置，使用相对路径
-          cp ../k2src/config/k2_16m.config .config
+          cp -v ../k2src/config/k2_16m.config .config
           make oldconfig V=99
 
       - name: 预下载源码包（加速编译）
@@ -82,12 +80,13 @@ jobs:
           make download -j8
 
       - name: 多线程编译
+        id: build_multi
         run: |
           cd openwrt
           make -j$(nproc) V=s
 
       - name: 编译失败自动切换单线程
-        if: failure()
+        if: failure() && steps.build_multi.outcome == 'failure'
         run: |
           cd openwrt
           make -j1 V=s
