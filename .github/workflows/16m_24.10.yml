@@ -95,6 +95,15 @@ jobs:
           cd openwrt
           make -j1 V=s
 
+      - name: 整理固件
+        run: |
+          cd openwrt
+          mkdir -p firmware
+          find bin/targets/ -name "*.bin" -exec cp {} firmware/ \;
+          cd firmware
+          md5sum *.bin > md5sums.txt
+          ls -la
+
       - name: 上传固件
         uses: actions/upload-artifact@v7
         with:
