@@ -14,12 +14,7 @@ jobs:
     permissions:
       contents: write
       
-    steps:        
-      - name: 拉取K2补丁仓库
-        uses: actions/checkout@v7
-        with:
-          repository: Lumanman2017/k2_openwrt_16m
-          path: k2src
+    steps:   
           
       - name: 释放磁盘空间
         run: |
@@ -38,17 +33,18 @@ jobs:
             device-tree-compiler libelf-dev autoconf automake libtool autopoint \
             p7zip p7zip-full texinfo qemu-utils upx
 
-      - name: 拉取 OpenWrt 24.10 源码 + 注入K2补丁
+      - name: 拉取 OpenWrt 24.10 源码
         run: |
           git clone https://github.com/openwrt/openwrt.git -b $OPENWRT_BRANCH openwrt
-          cd openwrt
-           复制补丁dtsi
+
+      - name: 拉取K2补丁仓库
+        uses: actions/checkout@v7
+        with:
+          repository: Lumanman2017/k2_openwrt_16m
+          path: k2src
+            cd openwrt
             cp ../k2src/target/linux/ramips/dts/mt7620a_phicomm_k2-v22.4.dts target/linux/ramips/dts/
-           写入修改后的mt7620.mk
-            awk '/define Device\/phicomm_psg1218/,/endef/{next} 1' ../k2src/target/linux/ramips/image/mt7620.mk > /tmp/k2_filtered.mk
-            if ! grep -q "phicomm_psg1218" target/linux/ramips/image/mt7620.mk; then
-              cat /tmp/k2_filtered.mk >> target/linux/ramips/image/mt7620.mk
-            fi
+            cp ../k2src/target/linux/ramips/image/mt7620.mk target/linux/ramips/image/mt7620.mk
           # ========== 复制uci-defaults预置配置 ==========
           mkdir -p files/etc/uci-defaults
           cp -r ../k2src/etc/uci-defaults/99-custom-setting files/etc/uci-defaults/
