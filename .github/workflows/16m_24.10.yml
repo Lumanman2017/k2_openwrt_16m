@@ -32,7 +32,6 @@ jobs:
             rsync swig unzip zlib1g-dev file wget curl \
             device-tree-compiler libelf-dev autoconf automake libtool autopoint \
             p7zip p7zip-full texinfo qemu-utils upx
-
         
       - name: 拉取K2补丁仓库
         uses: actions/checkout@v7
