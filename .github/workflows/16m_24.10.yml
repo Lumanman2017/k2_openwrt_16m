@@ -107,4 +107,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: K2-16M-OpenWrt-24.10-V1.0.3
-          path: openwrt/bin/targets/
+          path: openwrt/firmware/
